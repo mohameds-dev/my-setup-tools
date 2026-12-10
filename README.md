@@ -13,6 +13,7 @@ Just a project to maintain tools I make for my development and personal setup, o
 | `cd wsl-bridge && ./mount-wsl.sh` / `./umount-wsl.sh` | Mounts/unmounts a Windows WSL install's filesystem (on an external SSD) so it's browsable from Linux Mint. | [wsl-bridge/](wsl-bridge/) |
 | `cd misc && ./wifi.sh` | Adds WPA2-Enterprise (PEAP) wifi networks from `wifi.sh`'s (gitignored) `*_secrets.json` file via `nmcli`. | [misc/](misc/) |
 | `cd captain-claw && ./launch.sh` | Launches Captain Claw (1997) at 60 FPS with authentic PC controls and full assets under Wine. | [captain-claw/](captain-claw/) |
+| `cd telegram-agent-bridge && ./setup.sh` | Clones `telegram-agent-bridge` as a sibling repo, runs `uv sync`, and registers its `~/.bashrc` auto-start line (plus Telegram group/topic setup guide). | [telegram-agent-bridge/](telegram-agent-bridge/) |
 | — (reference only, no command) | C++ single-file + stdin-redirect setup notes for DSA practice/presenting, used when CLion isn't available. | [cpp-dsa-setup/](cpp-dsa-setup/) |
 
 Each folder's own README has the full details, troubleshooting, and why

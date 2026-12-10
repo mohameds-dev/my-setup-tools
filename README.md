@@ -6,7 +6,7 @@ Just a project to maintain tools I make for my development and personal setup, o
 
 | Command | What it does | Details |
 |---|---|---|
-| `cd tools-setup && ./run-all.sh` | Installs every dev tool below (git, Chrome, VS Code, Discord, CLion, Antigravity IDE, Go, NVIDIA driver, scrcpy/adb) in one pass, one sudo prompt. | [tools-setup/](tools-setup/) |
+| `cd tools-setup && ./run-all.sh` | Installs every dev tool below (git, Chrome, VS Code, Discord, CLion, Antigravity IDE, Go, NVIDIA driver, scrcpy/adb, VLC) in one pass, one sudo prompt. | [tools-setup/](tools-setup/) |
 | `cd tools-setup && ./install-<tool>.sh` | Installs just one tool from the list above. | [tools-setup/](tools-setup/) |
 | `mirror-tablet` | Mirrors the Samsung Galaxy Tab S9 FE's screen on this laptop over USB (presentations). Alias in `~/.bashrc` → `tablet-mirror/mirror-tablet`. | [tablet-mirror/](tablet-mirror/) |
 | `cd keyboard-shortcuts && ./apply-shortcuts.sh` | Applies this machine's XFCE (xfwm4) keyboard shortcuts (window snap/maximize/move-to-monitor, Whisker menu on tap-Super) from `config.json`. | [keyboard-shortcuts/](keyboard-shortcuts/) |

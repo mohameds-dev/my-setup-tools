@@ -1,0 +1,5 @@
+reports/
+*_secrets.json
+*.local.json
+*.local.ps1
+*.local.sh

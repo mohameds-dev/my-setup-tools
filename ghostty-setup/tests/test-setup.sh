@@ -178,6 +178,8 @@ check "ghostty config loads gtk.css" \
     grep -qE '^gtk-custom-css = gtk\.css$' "$SB1/home/.config/ghostty/config"
 check "picom config matches repo picom.conf" \
     cmp -s "$DIR/picom.conf" "$SB1/home/.config/picom/picom.conf"
+check "picom config crops shadows per monitor (xinerama-shadow-crop)" \
+    grep -qE '^xinerama-shadow-crop = true;$' "$SB1/home/.config/picom/picom.conf"
 
 AUTO="$SB1/home/.config/autostart/picom.desktop"
 check "autostart picom.desktop created" test -f "$AUTO"

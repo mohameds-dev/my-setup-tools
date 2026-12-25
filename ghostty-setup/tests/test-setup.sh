@@ -204,6 +204,8 @@ check "picom config restricts blur exclusively to Ghostty" \
     grep -qE '^\s*"class_g != '\''com\.mitchellh\.ghostty'\''"' "$SB1/home/.config/picom/picom.conf"
 check "picom config excludes menus/popovers from blur" \
     bash -c 'grep -q "window_type != .normal." "$1" && grep -q "override_redirect" "$1"' _ "$SB1/home/.config/picom/picom.conf"
+check "picom config halves fade duration (0.06 step)" \
+    bash -c 'grep -qE "^fade-in-step = 0\.06;$" "$1" && grep -qE "^fade-out-step = 0\.06;$" "$1"' _ "$SB1/home/.config/picom/picom.conf"
 check "installed ghostty-blur-clip helper" test -x "$SB1/home/.local/bin/ghostty-blur-clip"
 CLIP_AUTO="$SB1/home/.config/autostart/ghostty-blur-clip.desktop"
 check "created ghostty-blur-clip autostart entry" test -f "$CLIP_AUTO"

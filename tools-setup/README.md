@@ -33,6 +33,7 @@ no TTY attached.
 | `install-nvidia-driver.sh` | Switches an NVIDIA GPU from `nouveau` to the proprietary driver via `ubuntu-drivers autoinstall`, and sets `prime-select on-demand` on hybrid (iGPU + NVIDIA) laptops. Hardware-detected, not hardcoded — works on this laptop's RTX 3050 Ti, a desktop with an RTX 3060 Ti, or anything else with an NVIDIA card. No-ops cleanly on machines with no NVIDIA GPU. **Requires a reboot afterward** to actually load the new driver — this script won't reboot for you. |
 | `install-scrcpy.sh` | Installs `adb` via apt, plus `scrcpy` from its official GitHub Releases prebuilt Linux binary into `/opt`, symlinked onto `PATH` (apt's own `scrcpy` is too old to work with modern Android and is removed if present). Used to mirror an Android device's screen over USB — see `../tablet-mirror/`. |
 | `install-vlc.sh` | Installs VLC media player via apt and configures it as the default application for audio and video files. |
+| `install-ghostty.sh` | Installs Ghostty (native `.deb` from `ghostty-ubuntu`, selecting `1.3.1` on Ubuntu 24.04 / Mint 22.x `noble` and latest on newer releases), installs `fonts-jetbrains-mono`, and writes `~/.config/ghostty/config` from `ghostty.config` if not already present. |
 
 ## Behavior / guarantees
 

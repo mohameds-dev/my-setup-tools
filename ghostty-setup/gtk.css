@@ -1,0 +1,9 @@
+/* Strip GTK4 CSD drop-shadow & margin so picom doesn't blur a 61px halo
+   around unmaximized Ghostty, while keeping the GTK4 headerbar (+ tab button)
+   and clean maximization. */
+window.csd,
+window.csd decoration {
+  box-shadow: none;
+  margin: 0;
+  border-radius: 0;
+}

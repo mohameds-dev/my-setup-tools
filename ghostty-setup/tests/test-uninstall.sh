@@ -57,6 +57,7 @@ setup_installed_sandbox() {
         "$sandbox/home/.config/picom" \
         "$sandbox/home/.config/autostart" \
         "$sandbox/home/.config/xfce4" \
+        "$sandbox/home/.local/bin" \
         "$sandbox/home/.local/share/xfce4/helpers" \
         "$sandbox/home/.local/share/applications" \
         "$sandbox/bin" \
@@ -66,6 +67,11 @@ setup_installed_sandbox() {
     cp "$DIR/gtk.css" "$sandbox/home/.config/ghostty/gtk.css"
     cp "$DIR/picom.conf" "$sandbox/home/.config/picom/picom.conf"
     echo "Exec=picom" > "$sandbox/home/.config/autostart/picom.desktop"
+    echo "#!/usr/bin/env python3" > "$sandbox/home/.local/bin/ghostty-blur-clip"
+    sleep 30 >/dev/null 2>&1 &
+    MOCK_CLIP_PID=$!
+    echo "$MOCK_CLIP_PID" > "$sandbox/home/.config/ghostty/blur-clip.pid"
+    echo "Exec=$sandbox/home/.local/bin/ghostty-blur-clip" > "$sandbox/home/.config/autostart/ghostty-blur-clip.desktop"
     printf "WebBrowser=google-chrome\nTerminalEmulator=ghostty\n" > "$sandbox/home/.config/xfce4/helpers.rc"
     echo "[Desktop Entry]" > "$sandbox/home/.local/share/xfce4/helpers/ghostty.desktop"
     echo "[Desktop Entry]" > "$sandbox/home/.local/share/applications/com.mitchellh.ghostty.desktop"
@@ -126,6 +132,8 @@ exit 0
 EOF
     chmod +x "$sandbox/bin/pkill"
 
+# Mock kill removed: Step 2 uses a real background sleep PID.
+
     cat <<EOF > "$sandbox/bin/xfconf-query"
 #!/bin/bash
 echo "xfconf-query \$*" >> "$sandbox/log/calls.log"
@@ -171,6 +179,10 @@ check "removed ghostty config" test ! -e "$SB1/home/.config/ghostty/config"
 check "removed ghostty gtk.css" test ! -e "$SB1/home/.config/ghostty/gtk.css"
 check "removed picom config" test ! -e "$SB1/home/.config/picom/picom.conf"
 check "removed picom autostart desktop" test ! -e "$SB1/home/.config/autostart/picom.desktop"
+check "removed ghostty-blur-clip binary" test ! -e "$SB1/home/.local/bin/ghostty-blur-clip"
+check "removed ghostty-blur-clip autostart desktop" test ! -e "$SB1/home/.config/autostart/ghostty-blur-clip.desktop"
+check "stopped ghostty-blur-clip watcher" bash -c '! kill -0 "$1" 2>/dev/null' _ "$MOCK_CLIP_PID"
+check "removed ghostty-blur-clip pid file" test ! -e "$SB1/home/.config/ghostty/blur-clip.pid"
 check "removed XFCE helper ghostty.desktop" test ! -e "$SB1/home/.local/share/xfce4/helpers/ghostty.desktop"
 check "removed Open With desktop override" test ! -e "$SB1/home/.local/share/applications/com.mitchellh.ghostty.desktop"
 check "refreshed desktop database" grep -q "update-desktop-database $SB1/home/.local/share/applications" "$SB1/log/calls.log"

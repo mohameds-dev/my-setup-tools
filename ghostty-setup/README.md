@@ -40,6 +40,8 @@ no-ops if already removed.
 | `ghostty.config` | Current Ghostty config (`~/.config/ghostty/config`). |
 | `gtk.css` | Custom GTK4 CSS (`~/.config/ghostty/gtk.css`) stripping the 61px CSD shadow padding while keeping the headerbar and `+` tab button. |
 | `picom.conf` | Current Picom config (`~/.config/picom/picom.conf`) with GLX + `dual_kawase` blur tuned for Ghostty. |
+| `ghostty-blur-clip.py` | Lightweight X11 watcher (`~/.local/bin/ghostty-blur-clip`) that sets `ShapeBounding` (keeping `ShapeInput` untouched) so Picom blurs strictly inside Ghostty's visible window with zero 12px CSD margin. |
+| `tests/test-blur-clip.py` | Unit tests for `ghostty-blur-clip.py` clip-rectangle and `WM_CLASS` logic. |
 | `tests/test-setup.sh` | Sandboxed end-to-end tests covering fresh XFCE install, context-menu entries, config backup & idempotency, `sudo` (`SUDO_USER`) targeting, and non-XFCE fallback. |
 | `tests/test-uninstall.sh` | Sandboxed end-to-end tests covering full package/config/XFCE removal, backup restoration, idempotency, and `sudo` (`SUDO_USER`) targeting. |
 
@@ -65,27 +67,21 @@ no-ops if already removed.
 - Xfwm4's compositor must be disabled (`xfconf-query -c xfwm4 -p /general/use_compositing -s false`)
   because running two compositors causes tearing/conflicts.
 
-### 3. The `_GTK_FRAME_EXTENTS` + giant floating blurred box trap
-Two subtle X11/GTK4 quirks interact here:
-1. Ghostty is a GTK4 app with client-side decorations by default, so its X11
-   window sets `_GTK_FRAME_EXTENTS` (a ~61px invisible drop-shadow margin).
-   Picom's sample config has `"_GTK_FRAME_EXTENTS@:c"` in
-   `blur-background-exclude`, which **disables blur for Ghostty completely**.
-   `picom.conf` exempts Ghostty:
-   ```ini
-   "_GTK_FRAME_EXTENTS@:c && class_g != 'com.mitchellh.ghostty'"
-   ```
-2. Exempting Ghostty while keeping GTK4's default CSD `box-shadow` causes
-   Picom to blur that 61px shadow margin—producing a **larger blurred
-   rectangle floating behind the terminal**. Meanwhile, switching to
-   `window-decoration = server` hides Ghostty's `+` tab button and triggers an
-   Xfwm4 bug where maximizing shifts the 24px server titlebar off-screen at
-   `y = -24`.
-3. The fix is `window-decoration = auto` paired with `gtk-custom-css = gtk.css`,
-   which sets `box-shadow: none; margin: 0;` on `window.csd`: it keeps the
-   integrated GTK4 titlebar (`+` new-tab button, tab overview, window controls)
-   cleanly visible when maximized (`_GTK_FRAME_EXTENTS = 0`) and eliminates the
-   61px blurred shadow halo.
+### 3. The `_GTK_FRAME_EXTENTS` blur margin & `ghostty-blur-clip`
+- Ghostty is a GTK4/Libadwaita app with client-side decorations (`window-decoration = auto`),
+  so its X11 window reserves an invisible resize/shadow border (`_GTK_FRAME_EXTENTS`).
+- `gtk.css` (`box-shadow: none; margin: 0; border-radius: 0;`) strips the
+  61px shadow box, leaving only GTK4's hardcoded 12px resize border on
+  unmaximized windows.
+- Picom v10 blurs the full X11 `ShapeBounding` rectangle, which would blur
+  that 12px margin. To keep **both** frosted blur **and** Ghostty's single
+  GTK4 headerbar (`+` New Tab button, clean maximization at `1920×1044+0+0`)
+  with **zero outer blur margin**, `setup.sh` installs and autostarts
+  `ghostty-blur-clip` (`~/.local/bin/ghostty-blur-clip`).
+- `ghostty-blur-clip` listens to X11 `MapNotify`/`ConfigureNotify`/`PropertyNotify`
+  events (`0%` idle CPU) and sets `ShapeBounding` to the inner rect inside
+  `_GTK_FRAME_EXTENTS` (leaving a 5px outer rim so GTK4's mouse-resize edges
+  still work), and clears `ShapeBounding` when maximized (`_GTK_FRAME_EXTENTS = 0`).
 
 ### 4. Autostart `.desktop` trap
 - Desktop entry `Exec=` lines do **not** expand `~`, and pasting `Exec=...`
@@ -101,7 +97,7 @@ Two subtle X11/GTK4 quirks interact here:
   subtle, warm espresso brown (similar to Claude Code's dark canvas) while
   preserving the warm syntax/text palette.
 - `background-opacity = 0.85` paired with `blur-strength = 3` gives subtle
-  frosted depth without making text behind the window distracting.
+  frosted blur strictly inside the terminal window.
 - Live config reload inside Ghostty: **`Ctrl+Shift+,`** (note: changes to
   `window-decoration` require opening a new Ghostty window).
 

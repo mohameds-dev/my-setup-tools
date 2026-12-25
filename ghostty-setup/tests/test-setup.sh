@@ -127,6 +127,19 @@ exit 0
 EOF
     chmod +x "$sandbox/bin/pkill"
 
+    cat <<EOF > "$sandbox/bin/pgrep"
+#!/bin/bash
+exit 1
+EOF
+    chmod +x "$sandbox/bin/pgrep"
+
+    cat <<EOF > "$sandbox/bin/setsid"
+#!/bin/bash
+echo "setsid \$*" >> "$sandbox/log/calls.log"
+exit 0
+EOF
+    chmod +x "$sandbox/bin/setsid"
+
     cat <<EOF > "$sandbox/bin/xfconf-query"
 #!/bin/bash
 echo "xfconf-query \$*" >> "$sandbox/log/calls.log"
@@ -176,10 +189,19 @@ check "ghostty config uses window-decoration = auto" \
     grep -qE '^window-decoration = auto$' "$SB1/home/.config/ghostty/config"
 check "ghostty config loads gtk.css" \
     grep -qE '^gtk-custom-css = gtk\.css$' "$SB1/home/.config/ghostty/config"
+check "ghostty config sets frosted opacity (0.85)" \
+    grep -qE '^background-opacity = 0\.85$' "$SB1/home/.config/ghostty/config"
 check "picom config matches repo picom.conf" \
     cmp -s "$DIR/picom.conf" "$SB1/home/.config/picom/picom.conf"
 check "picom config crops shadows per monitor (xinerama-shadow-crop)" \
     grep -qE '^xinerama-shadow-crop = true;$' "$SB1/home/.config/picom/picom.conf"
+check "picom config enables blur for Ghostty" \
+    grep -q "_GTK_FRAME_EXTENTS@:c && class_g != 'com.mitchellh.ghostty'" "$SB1/home/.config/picom/picom.conf"
+check "installed ghostty-blur-clip helper" test -x "$SB1/home/.local/bin/ghostty-blur-clip"
+CLIP_AUTO="$SB1/home/.config/autostart/ghostty-blur-clip.desktop"
+check "created ghostty-blur-clip autostart entry" test -f "$CLIP_AUTO"
+check "ghostty-blur-clip autostart points to user bin" \
+    grep -qE "^Exec=$SB1/home/\.local/bin/ghostty-blur-clip$" "$CLIP_AUTO"
 
 AUTO="$SB1/home/.config/autostart/picom.desktop"
 check "autostart picom.desktop created" test -f "$AUTO"
@@ -280,6 +302,8 @@ check "sudo invocation wrote XFCE helper to SUDO_USER home" \
     test -f "$SB_SUDO/home/.local/share/xfce4/helpers/ghostty.desktop"
 check "sudo invocation wrote desktop override to SUDO_USER home" \
     test -f "$SB_SUDO/home/.local/share/applications/com.mitchellh.ghostty.desktop"
+check "sudo invocation wrote ghostty-blur-clip to SUDO_USER home" \
+    test -x "$SB_SUDO/home/.local/bin/ghostty-blur-clip"
 check "sudo invocation fixed file ownership via chown" \
     grep -q "chown -R fakeuser:" "$SB_SUDO/log/calls.log"
 

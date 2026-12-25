@@ -67,9 +67,15 @@ unset_xfce_default_terminal() {
     fi
 }
 
-# --- 1. Stop picom & re-enable xfwm4 built-in compositing -------------------
+# --- 1. Stop picom & blur-clip, re-enable xfwm4 built-in compositing --------
 if command -v pkill >/dev/null 2>&1; then
     run_as_user "pkill -x picom 2>/dev/null || true"
+fi
+CLIP_PID_FILE="$TARGET_CONFIG_HOME/ghostty/blur-clip.pid"
+if [ -f "$CLIP_PID_FILE" ]; then
+    run_as_user "kill \"\$(cat $(printf '%q' "$CLIP_PID_FILE"))\" 2>/dev/null || true"
+    rm -f "$CLIP_PID_FILE"
+    echo "Stopped ghostty-blur-clip watcher."
 fi
 
 if is_xfce_session && command -v xfconf-query >/dev/null 2>&1; then
@@ -83,10 +89,14 @@ restore_or_remove_config "$TARGET_CONFIG_HOME/ghostty/gtk.css" "Ghostty GTK CSS"
 restore_or_remove_config "$TARGET_CONFIG_HOME/ghostty/config" "Ghostty config"
 restore_or_remove_config "$TARGET_CONFIG_HOME/picom/picom.conf" "picom config"
 
-for f in "$TARGET_CONFIG_HOME/autostart/picom.desktop" "$TARGET_CONFIG_HOME/autostart/picom-1.desktop"; do
+for f in \
+    "$TARGET_CONFIG_HOME/autostart/picom.desktop" \
+    "$TARGET_CONFIG_HOME/autostart/picom-1.desktop" \
+    "$TARGET_CONFIG_HOME/autostart/ghostty-blur-clip.desktop" \
+    "$TARGET_HOME/.local/bin/ghostty-blur-clip"; do
     if [ -f "$f" ]; then
         rm -f "$f"
-        echo "Removed autostart entry $f."
+        echo "Removed $f."
     fi
 done
 

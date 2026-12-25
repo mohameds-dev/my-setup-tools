@@ -43,7 +43,7 @@ run_as_user() {
     local cmd="$1"
     if [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != "root" ]; then
         su -s /bin/bash "$TARGET_USER" -c \
-            "HOME=$(printf '%q' "$TARGET_HOME") XDG_CONFIG_HOME=$(printf '%q' "$TARGET_CONFIG_HOME") XDG_DATA_HOME=$(printf '%q' "$TARGET_DATA_HOME") PATH=$(printf '%q' "$PATH") DISPLAY=$(printf '%q' "${DISPLAY:-}") DBUS_SESSION_BUS_ADDRESS=$(printf '%q' "${DBUS_SESSION_BUS_ADDRESS:-}") $cmd"
+            "export HOME=$(printf '%q' "$TARGET_HOME") XDG_CONFIG_HOME=$(printf '%q' "$TARGET_CONFIG_HOME") XDG_DATA_HOME=$(printf '%q' "$TARGET_DATA_HOME") PATH=$(printf '%q' "$PATH") DISPLAY=$(printf '%q' "${DISPLAY:-}") DBUS_SESSION_BUS_ADDRESS=$(printf '%q' "${DBUS_SESSION_BUS_ADDRESS:-}"); $cmd"
     else
         bash -c "$cmd"
     fi

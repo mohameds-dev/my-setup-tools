@@ -44,7 +44,7 @@ trap 'rm -rf "$FAKE_DIR"' EXIT
 
 SYSBIN="$FAKE_DIR/sysbin"
 mkdir -p "$SYSBIN"
-for cmd in bash sh env dirname basename mktemp cat cp mkdir rm mv cmp diff grep sed head sort touch chmod id cut getent date tr find sleep; do
+for cmd in bash sh env dirname basename mktemp cat cp mkdir rm mv cmp diff grep sed head sort touch chmod id cut getent date tr find sleep wc; do
     if bin_path="$(command -v "$cmd" 2>/dev/null)"; then
         ln -sf "$bin_path" "$SYSBIN/$cmd"
     fi
@@ -57,6 +57,11 @@ setup_sandbox() {
     rm -rf "$sandbox"
     mkdir -p "$sandbox/home/.config/xfce4" "$sandbox/bin" "$sandbox/log"
     echo "WebBrowser=google-chrome" > "$sandbox/home/.config/xfce4/helpers.rc"
+    cat <<'BASHRC' > "$sandbox/home/.bashrc"
+case "$TERM" in
+    xterm-color|*-256color) color_prompt=yes;;
+esac
+BASHRC
 
     cat <<EOF > "$sandbox/bin/ghostty"
 #!/bin/bash
@@ -195,8 +200,10 @@ check "picom config matches repo picom.conf" \
     cmp -s "$DIR/picom.conf" "$SB1/home/.config/picom/picom.conf"
 check "picom config crops shadows per monitor (xinerama-shadow-crop)" \
     grep -qE '^xinerama-shadow-crop = true;$' "$SB1/home/.config/picom/picom.conf"
-check "picom config enables blur for Ghostty" \
-    grep -q "_GTK_FRAME_EXTENTS@:c && class_g != 'com.mitchellh.ghostty'" "$SB1/home/.config/picom/picom.conf"
+check "picom config restricts blur exclusively to Ghostty" \
+    grep -qE '^\s*"class_g != '\''com\.mitchellh\.ghostty'\''"' "$SB1/home/.config/picom/picom.conf"
+check "picom config excludes menus/popovers from blur" \
+    bash -c 'grep -q "window_type != .normal." "$1" && grep -q "override_redirect" "$1"' _ "$SB1/home/.config/picom/picom.conf"
 check "installed ghostty-blur-clip helper" test -x "$SB1/home/.local/bin/ghostty-blur-clip"
 CLIP_AUTO="$SB1/home/.config/autostart/ghostty-blur-clip.desktop"
 check "created ghostty-blur-clip autostart entry" test -f "$CLIP_AUTO"
@@ -230,6 +237,8 @@ check "app desktop disables DBusActivatable so %f is passed" \
     grep -qE '^DBusActivatable=false$' "$APP_DESKTOP"
 check "update-desktop-database was called" \
     grep -q "update-desktop-database $SB1/home/.local/share/applications" "$SB1/log/calls.log"
+check "bashrc enables color_prompt for xterm-ghostty" \
+    grep -qE 'xterm-color\|\*-256color\|xterm-ghostty\)' "$SB1/home/.bashrc"
 
 echo "# Step 3: Backup of differing config + idempotency"
 # Step 2 backed up mock-install-ghostty's default config; clean those backups and re-run.
@@ -241,6 +250,8 @@ check "second run creates no backup when configs already match" \
     test -z "$(find "$SB1/home/.config/ghostty" -name '*.bak.*' 2>/dev/null)"
 check "helpers.rc has exactly one TerminalEmulator line" \
     test "$(grep -c '^TerminalEmulator=' "$HELPERS")" -eq 1
+check "bashrc does not duplicate xterm-ghostty on re-run" \
+    test "$(grep -o 'xterm-ghostty' "$SB1/home/.bashrc" | wc -l)" -eq 1
 
 echo "theme = old" > "$SB1/home/.config/ghostty/config"
 OUT3="$(run_setup "$SB1" 2>&1)"; RC3=$?

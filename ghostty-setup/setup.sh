@@ -48,6 +48,19 @@ set_xfce_default_terminal() {
     echo "Set XFCE default terminal to ghostty in $helpers."
 }
 
+enable_bashrc_color_prompt() {
+    local bashrc="$TARGET_HOME/.bashrc"
+    [ -f "$bashrc" ] || return 0
+    if grep -q 'xterm-color|\*-256color|xterm-ghostty)' "$bashrc"; then
+        echo "Color prompt for xterm-ghostty already enabled in $bashrc."
+        return 0
+    fi
+    if grep -q 'xterm-color|\*-256color)' "$bashrc"; then
+        sed -i 's/xterm-color|\*-256color)/xterm-color|*-256color|xterm-ghostty)/' "$bashrc"
+        echo "Enabled bash color prompt for xterm-ghostty in $bashrc."
+    fi
+}
+
 write_xfce_terminal_helper() {
     write_if_changed "$TARGET_DATA_HOME/xfce4/helpers/ghostty.desktop" "XFCE Ghostty helper" <<'EOF'
 [Desktop Entry]
@@ -154,6 +167,7 @@ install_file_with_backup \
     "Ghostty GTK CSS"
 
 write_open_with_desktop_override
+enable_bashrc_color_prompt
 
 # --- 3. XFCE frosted blur (picom) & Open in Terminal integration ------------
 if is_xfce_session; then
@@ -205,10 +219,11 @@ if is_xfce_session; then
         "$TARGET_CONFIG_HOME/xfce4" \
         "$TARGET_HOME/.local/bin" \
         "$TARGET_DATA_HOME/xfce4" \
-        "$TARGET_DATA_HOME/applications"
+        "$TARGET_DATA_HOME/applications" \
+        "$TARGET_HOME/.bashrc"
 else
     echo "Non-XFCE desktop (${XDG_CURRENT_DESKTOP:-unknown}) -- skipping xfwm4/picom setup."
-    fix_ownership "$TARGET_CONFIG_HOME/ghostty" "$TARGET_DATA_HOME/applications"
+    fix_ownership "$TARGET_CONFIG_HOME/ghostty" "$TARGET_DATA_HOME/applications" "$TARGET_HOME/.bashrc"
 fi
 
 # --- 4. Validate Ghostty config ---------------------------------------------

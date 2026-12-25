@@ -78,10 +78,10 @@ no-ops if already removed.
   GTK4 headerbar (`+` New Tab button, clean maximization at `1920×1044+0+0`)
   with **zero outer blur margin**, `setup.sh` installs and autostarts
   `ghostty-blur-clip` (`~/.local/bin/ghostty-blur-clip`).
-- `ghostty-blur-clip` listens to X11 `MapNotify`/`ConfigureNotify`/`PropertyNotify`
-  events (`0%` idle CPU) and sets `ShapeBounding` to the inner rect inside
-  `_GTK_FRAME_EXTENTS` (leaving a 5px outer rim so GTK4's mouse-resize edges
-  still work), and clears `ShapeBounding` when maximized (`_GTK_FRAME_EXTENTS = 0`).
+- `picom.conf` excludes `class_g != 'com.mitchellh.ghostty'`,
+  `window_type != 'normal'`, and `override_redirect` from blur (and Ghostty
+  `override_redirect` popups from Picom shadows) so **only** Ghostty's main
+  terminal windows are blurred—never other apps or in-app menus/popovers.
 
 ### 4. Autostart `.desktop` trap
 - Desktop entry `Exec=` lines do **not** expand `~`, and pasting `Exec=...`
@@ -129,3 +129,11 @@ no-ops if already removed.
   `MimeType=inode/directory;`, `DBusActivatable=false`, and
   `Exec=/usr/bin/ghostty --working-directory=%f`, then runs
   `update-desktop-database`.
+
+### 8. Bash color prompt for `TERM=xterm-ghostty`
+- Linux Mint's default `~/.bashrc` only sets `color_prompt=yes` when `$TERM`
+  matches `xterm-color|*-256color`, so `TERM=xterm-ghostty` falls back to a
+  plain uncolored `PS1`.
+- `setup.sh` adds `|xterm-ghostty` to that `case` pattern in `~/.bashrc`
+  (reverted by `uninstall.sh`), restoring your colored prompt (green user +
+  light-blue `#7daea3` working directory under `Gruvbox Material Dark`).

@@ -72,6 +72,11 @@ setup_installed_sandbox() {
     MOCK_CLIP_PID=$!
     echo "$MOCK_CLIP_PID" > "$sandbox/home/.config/ghostty/blur-clip.pid"
     echo "Exec=$sandbox/home/.local/bin/ghostty-blur-clip" > "$sandbox/home/.config/autostart/ghostty-blur-clip.desktop"
+    cat <<'BASHRC' > "$sandbox/home/.bashrc"
+case "$TERM" in
+    xterm-color|*-256color|xterm-ghostty) color_prompt=yes;;
+esac
+BASHRC
     printf "WebBrowser=google-chrome\nTerminalEmulator=ghostty\n" > "$sandbox/home/.config/xfce4/helpers.rc"
     echo "[Desktop Entry]" > "$sandbox/home/.local/share/xfce4/helpers/ghostty.desktop"
     echo "[Desktop Entry]" > "$sandbox/home/.local/share/applications/com.mitchellh.ghostty.desktop"
@@ -188,6 +193,8 @@ check "removed Open With desktop override" test ! -e "$SB1/home/.local/share/app
 check "refreshed desktop database" grep -q "update-desktop-database $SB1/home/.local/share/applications" "$SB1/log/calls.log"
 check "removed TerminalEmulator from helpers.rc" bash -c '! grep -q "^TerminalEmulator=" "$1"' _ "$SB1/home/.config/xfce4/helpers.rc"
 check "preserved WebBrowser in helpers.rc" grep -qE '^WebBrowser=google-chrome$' "$SB1/home/.config/xfce4/helpers.rc"
+check "reverted xterm-ghostty in bashrc" bash -c '! grep -q "xterm-ghostty" "$1"' _ "$SB1/home/.bashrc"
+check "kept original bashrc color_prompt rule" grep -qE 'xterm-color\|\*-256color\)' "$SB1/home/.bashrc"
 
 echo "# Step 3: Idempotency on second run"
 OUT2="$(run_uninstall "$SB1" 2>&1)"; RC2=$?

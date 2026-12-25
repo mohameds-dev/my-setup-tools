@@ -110,6 +110,12 @@ fi
 
 unset_xfce_default_terminal
 
+BASHRC="$TARGET_HOME/.bashrc"
+if [ -f "$BASHRC" ] && grep -q 'xterm-color|\*-256color|xterm-ghostty)' "$BASHRC"; then
+    sed -i 's/xterm-color|\*-256color|xterm-ghostty)/xterm-color|*-256color)/' "$BASHRC"
+    echo "Reverted xterm-ghostty color prompt entry in $BASHRC."
+fi
+
 APP_DESKTOP="$TARGET_DATA_HOME/applications/com.mitchellh.ghostty.desktop"
 if [ -f "$APP_DESKTOP" ]; then
     rm -f "$APP_DESKTOP"

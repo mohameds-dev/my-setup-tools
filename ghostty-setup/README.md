@@ -5,6 +5,13 @@ native `.deb` installation, **JetBrains Mono** font, a warm eye-friendly
 espresso-tinted **Gruvbox Material Dark** config, **Picom** `dual_kawase`
 frosted background blur, autostart wiring, and default-terminal integration.
 
+## Contents
+
+- [Quick start](#quick-start)
+- [Adjusting style](#adjusting-style)
+- [What's in here](#whats-in-here)
+- [Why each tweak is here (traps we hit)](#why-each-tweak-is-here-traps-we-hit)
+
 ## Quick start
 
 Run either with `sudo` or as your normal user (it handles both cleanly—when
@@ -29,6 +36,47 @@ untouched, backs up any differing pre-existing config as `*.bak.<timestamp>`,
 and validates the final config with `ghostty +validate-config`. Re-running
 `uninstall.sh` restores the latest `*.bak.*` backup (if one exists) and safely
 no-ops if already removed.
+
+## Adjusting style
+
+`setup.sh` installs [`ghostty.config`](ghostty.config), [`gtk.css`](gtk.css), and
+[`picom.conf`](picom.conf) to `~/.config/ghostty/config`, `~/.config/ghostty/gtk.css`,
+and `~/.config/picom/picom.conf`. Edit the `~/.config/...` files to test changes
+live, or edit the repo files and re-run `./setup.sh` (note: `./setup.sh`
+restarts `picom` automatically, **but does not reload already-open Ghostty
+windows**—use **`Ctrl+Shift+,`** or `pkill -USR2 -x ghostty` after running it).
+
+- **To control blur intensity:** Edit `blur-strength` in
+  `~/.config/picom/picom.conf` (`0`–`20` for `dual_kawase`, e.g. `1`–`2` light,
+  `3` subtle default, `6`–`10` heavy frost; `0` falls back to `blur-size`), or
+  set `blur-background = false;` to disable blur. Apply live without closing
+  windows:
+  ```bash
+  pkill -USR1 -x picom
+  ```
+  *(Blur is only visible when Ghostty's `background-opacity` is below `1.0`.)*
+- **To control opacity (transparency):** Edit `background-opacity` in
+  `~/.config/ghostty/config` (`0.0` fully transparent to `1.0` fully opaque;
+  `0.85` is a good starting point with blur). Apply live with **`Ctrl+Shift+,`**
+  inside Ghostty or `pkill -USR2 -x ghostty`.
+- **To control theme & background tint:** Run `ghostty +list-themes` inside
+  Ghostty for an interactive preview (or `ghostty +list-themes --plain` to list
+  names), then set `theme = ...` in `~/.config/ghostty/config`. Remove or edit
+  `background = #231d19` to use the theme's default background or another tint.
+  Apply live with **`Ctrl+Shift+,`** or `pkill -USR2 -x ghostty`.
+- **To control font & padding:** Edit `font-family` (run `ghostty +list-fonts`
+  to list available fonts), `font-size`, `window-padding-x`, and
+  `window-padding-y` in `~/.config/ghostty/config`, then reload with
+  **`Ctrl+Shift+,`** or `pkill -USR2 -x ghostty`.
+- **To control shadows & fading:** Edit `shadow`, `shadow-radius`, `fading`,
+  `fade-in-step`, and `fade-out-step` in `~/.config/picom/picom.conf`, then
+  reload with `pkill -USR1 -x picom`.
+- **To control GTK window chrome:** Edit `~/.config/ghostty/gtk.css` (currently
+  strips the 61px CSD shadow padding while keeping the headerbar) and open a
+  new Ghostty instance for CSS changes to take effect.
+- **To validate Ghostty config syntax:** Run `ghostty +validate-config` (note:
+  `window-decoration` and `gtk-custom-css` changes always require opening a new
+  Ghostty window).
 
 ## What's in here
 
